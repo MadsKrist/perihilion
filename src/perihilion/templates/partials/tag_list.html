@@ -1,0 +1,18 @@
+<div id="tag-list">
+  {% if not tags %}
+  <p class="empty-hint">No tags yet. Create one above.</p>
+  {% else %}
+  {% for tag in tags %}
+  <div class="tag-row">
+    <span class="chip chip--tag" style="--tag-color: {{ tag.color }}">{{ tag.name }}</span>
+    <span class="tag-row-name">{{ tag.name }}</span>
+    <div class="tag-row-spacer"></div>
+    <button class="btn btn--danger btn--sm"
+            hx-delete="/tags/{{ tag.id }}"
+            hx-confirm="Delete tag '{{ tag.name }}'? It will be removed from all media."
+            hx-target="#tag-list"
+            hx-swap="outerHTML">Delete</button>
+  </div>
+  {% endfor %}
+  {% endif %}
+</div>

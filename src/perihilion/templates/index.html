@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Gallery — Perihilion{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Dataset Gallery</h1>
+  <span class="count">{{ items|length }} item{{ 's' if items|length != 1 }}</span>
+</div>
+
+{% if missing_count > 0 %}
+<div class="bulk-thumb-bar">
+  <span class="bulk-thumb-info">
+    {{ missing_count }} video{{ 's' if missing_count != 1 }} missing timeline thumbnails
+  </span>
+  <form hx-post="/thumbnails/bulk-generate"
+        hx-target="#bulk-thumb-progress"
+        hx-swap="innerHTML">
+    <button type="submit" class="btn btn--sm">Generate all</button>
+  </form>
+</div>
+{% endif %}
+<div id="bulk-thumb-progress"
+     hx-get="/thumbnails/bulk-progress"
+     hx-trigger="load"
+     hx-swap="outerHTML"></div>
+
+{% if all_tags %}
+<div class="gallery-toolbar">
+  <div class="tag-filters">
+    {% for tag in all_tags %}
+    <a href="{{ build_tag_url(active_tag_ids, tag.id, active_type, sort) }}"
+       class="chip chip--tag {% if tag.id in active_tag_ids %}chip--active{% endif %}"
+       style="--tag-color: {{ tag.color }}">{{ tag.name }}</a>
+    {% endfor %}
+  </div>
+  <div class="sort-controls">
+    <a href="{{ build_sort_url(active_tag_ids, active_type, 'newest') }}" class="btn btn--sm {% if sort == 'newest' %}btn--primary{% endif %}">Newest</a>
+    <a href="{{ build_sort_url(active_tag_ids, active_type, 'oldest') }}" class="btn btn--sm {% if sort == 'oldest' %}btn--primary{% endif %}">Oldest</a>
+    <a href="{{ build_sort_url(active_tag_ids, active_type, 'name') }}" class="btn btn--sm {% if sort == 'name' %}btn--primary{% endif %}">Name</a>
+    {% if active_tag_ids or active_type %}
+    <a href="/" class="btn btn--sm">Clear</a>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+{% if not items %}
+<div class="empty">
+  {% if active_tag_ids or active_type %}
+  <p>No media matches the current filters. <a href="/">Clear filters.</a></p>
+  {% else %}
+  <p>No media yet. <a href="/upload">Upload your first file.</a></p>
+  {% endif %}
+</div>
+{% else %}
+<div class="gallery">
+  {% for item in items %}
+  <div class="card card--{{ item.media_type }}">
+    <a href="/media/{{ item.id }}" class="card-link">
+      {% if item.media_type == 'image' %}
+      <div class="card-thumb">
+        <img src="/media/{{ item.id }}/gallery-thumb" alt="{{ item.filename }}" loading="lazy">
+      </div>
+      {% else %}
+      <div class="card-thumb card-thumb--video">
+        <img src="/media/{{ item.id }}/gallery-thumb" alt="{{ item.filename }}" loading="lazy">
+        {% if item.duration_s %}
+        <span class="duration">{{ item.duration_s | duration }}</span>
+        {% endif %}
+      </div>
+      {% endif %}
+      <div class="card-meta">
+        <span class="name" title="{{ item.filename }}">{{ item.filename }}</span>
+        {% if item.caption %}
+        <span class="caption" title="{{ item.caption }}">{{ item.caption }}</span>
+        {% endif %}
+        {% if item.width and item.height %}
+        <span class="dims">{{ item.width }}×{{ item.height }}</span>
+        {% endif %}
+        {% if item.tags %}
+        <div class="card-tags">
+          {% for tag in item.tags %}
+          <span class="chip chip--tag chip--xs" style="--tag-color: {{ tag.color }}">{{ tag.name }}</span>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </a>
+    <div class="card-footer">
+      {% if item.derived_count > 0 %}
+      <span class="derived-badge" title="{{ item.derived_count }} derivative{{ 's' if item.derived_count != 1 }}">{{ item.derived_count }}</span>
+      {% endif %}
+      {% if item.media_type == 'video' %}
+      <span class="thumb-status {{ 'thumb-status--ready' if item.has_thumbnails else 'thumb-status--missing' }}"
+            title="{{ 'Timeline thumbnails ready' if item.has_thumbnails else 'Timeline thumbnails not generated' }}">
+        <svg viewBox="0 0 16 12" fill="currentColor" width="14" height="11" aria-hidden="true">
+          <path fill-rule="evenodd"
+            d="M1 0h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1V1a1 1 0 0 1 1-1z
+               M1 1.5h2.5v3H1z M1 7.5h2.5v3H1z
+               M12.5 1.5H15.5v3H12.5z M12.5 7.5H15.5v3H12.5z"/>
+        </svg>
+      </span>
+      {% endif %}
+      <div class="card-footer-spacer"></div>
+      {% if item.media_type == 'video' %}
+      <a href="/video-editor/{{ item.id }}" class="btn btn--sm">Edit</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

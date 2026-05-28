@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Upload — Perihilion{% endblock %}
+{% block content %}
+<div class="upload-page">
+  <h1>Upload Media</h1>
+
+  {% if errors or duplicates or successes %}
+  <div class="upload-results">
+    {% for s in successes %}
+    <div class="alert alert--success">Uploaded <a href="/media/{{ s.id }}">{{ s.filename }}</a></div>
+    {% endfor %}
+    {% for d in duplicates %}
+    <div class="alert alert--warning">{{ d.filename }} already exists: <a href="/media/{{ d.id }}">{{ d.name }}</a></div>
+    {% endfor %}
+    {% for e in errors %}
+    <div class="alert alert--error">{{ e.filename }}: {{ e.reason }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <form method="post" action="/upload" enctype="multipart/form-data" id="upload-form">
+    <div class="drop-zone" id="drop-zone">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+      </svg>
+      <p>Drag & drop or <label for="file-input" class="link">browse</label></p>
+      <p class="hint">Images: JPG, PNG, GIF, WebP, BMP, TIFF<br>Videos: MP4, MOV, AVI, MKV, WebM<br>Captions: TXT (same name as the media file)</p>
+      <input type="file" id="file-input" name="files" accept="image/*,video/*,.txt" multiple required>
+    </div>
+    <div id="file-preview" class="file-preview hidden"></div>
+    <button type="submit" class="btn btn--primary" id="submit-btn" disabled>Upload</button>
+  </form>
+
+  <!-- JS-driven per-file upload UI (hidden until upload starts) -->
+  <div id="upload-overall" class="upload-overall hidden">
+    <div class="upload-overall-header">
+      <span id="upload-summary">0 / 0 files</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="overall-fill"></div></div>
+  </div>
+  <div id="file-rows" class="file-rows hidden"></div>
+  <div id="upload-done-actions" class="upload-done-actions hidden">
+    <a href="/" class="btn btn--primary">Go to Gallery</a>
+  </div>
+</div>
+{% endblock %}

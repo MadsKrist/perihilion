@@ -1,0 +1,39 @@
+<section id="derived-list" class="derived-section">
+  <h2>Derived Assets <span class="count">{{ derived|length }}</span></h2>
+  {% if not derived %}
+  <p class="empty-hint">No edits yet.</p>
+  {% else %}
+  <div class="derived-grid">
+    {% for item in derived %}
+    <div class="derived-card">
+      <div class="derived-thumb">
+        {% set ext = item.path.split('.')[-1].lower() %}
+        {% if ext in ['jpg', 'jpeg', 'png', 'gif', 'webp'] %}
+        <img src="/derived/{{ item.id }}/file" alt="{{ item.operation }}" loading="lazy">
+        {% else %}
+        <video src="/derived/{{ item.id }}/file" controls muted preload="metadata"></video>
+        {% endif %}
+      </div>
+      <div class="derived-meta">
+        <span class="op-badge op-badge--{{ item.operation }}">{{ item.operation }}</span>
+        {% if item.params %}
+        <span class="params" title="{{ item.params }}">
+          {% set p = item.params | fromjson %}
+          {% for k, v in p.items() %}{{ k }}={{ v }}{% if not loop.last %}, {% endif %}{% endfor %}
+        </span>
+        {% endif %}
+        <span class="date">{{ item.created_at[:16] }}</span>
+      </div>
+      <div class="derived-actions">
+        <a href="/derived/{{ item.id }}/file" download class="btn btn--sm">Download</a>
+        <button class="btn btn--danger btn--sm"
+          hx-delete="/derived/{{ item.id }}"
+          hx-target="#derived-list"
+          hx-swap="outerHTML"
+          hx-confirm="Delete this derived asset?">Delete</button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>

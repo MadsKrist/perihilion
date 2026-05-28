@@ -1,0 +1,38 @@
+{% set any_activity = state.running or state.active %}
+{% if any_activity or state.total > 0 %}
+<div id="bulk-thumb-progress"
+     {% if any_activity %}
+     hx-get="/thumbnails/bulk-progress"
+     hx-trigger="every 1s"
+     hx-target="this"
+     hx-swap="outerHTML"
+     {% endif %}>
+
+  {% if state.running %}
+  <div class="bulk-progress-label">
+    Generating… {{ state.done }}/{{ state.total }}
+    {% if state.errors %}<span class="bulk-error-count">({{ state.errors }} failed)</span>{% endif %}
+  </div>
+  <div class="bulk-progress-track">
+    <div class="bulk-progress-fill"
+         style="width: {{ ((state.done / state.total * 100)|int) if state.total else 0 }}%"></div>
+  </div>
+  {% elif state.total > 0 %}
+  <div class="bulk-done">
+    ✓ {{ state.done - state.errors }}/{{ state.total }} thumbnail set{{ 's' if state.total != 1 }} generated{% if state.errors %}, {{ state.errors }} failed{% endif %}
+  </div>
+  {% endif %}
+
+  {% if state.active %}
+  <div class="thumb-active-list">
+    {% for name in state.active.values() %}
+    <div class="thumb-active-item">
+      <span class="thumb-spinner"></span>
+      <span class="thumb-active-name" title="{{ name }}">{{ name }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+</div>
+{% endif %}

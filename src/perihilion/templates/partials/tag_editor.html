@@ -1,0 +1,33 @@
+<div id="tag-section">
+  {% if media_tags %}
+  <div class="tag-chips">
+    {% for tag in media_tags %}
+    <span class="chip chip--tag" style="--tag-color: {{ tag.color }}">
+      {{ tag.name }}
+      <button type="button"
+              hx-delete="/media/{{ media.id }}/tags/{{ tag.id }}"
+              hx-target="#tag-section"
+              hx-swap="outerHTML"
+              title="Remove tag">×</button>
+    </span>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if unassigned_tags %}
+  <div class="tag-add">
+    {% for tag in unassigned_tags %}
+    <button type="button"
+            class="chip chip--tag chip--add"
+            style="--tag-color: {{ tag.color }}"
+            hx-post="/media/{{ media.id }}/tags/{{ tag.id }}"
+            hx-target="#tag-section"
+            hx-swap="outerHTML">+ {{ tag.name }}</button>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if not media_tags and not unassigned_tags %}
+  <span class="empty-hint"><a href="/tags">Create tags</a> to start tagging media.</span>
+  {% endif %}
+</div>

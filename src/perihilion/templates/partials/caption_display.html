@@ -1,0 +1,11 @@
+<div id="caption-section">
+  {% if media.caption %}
+  <p class="caption-text">{{ media.caption }}</p>
+  {% else %}
+  <p class="caption-text caption-text--empty">No caption</p>
+  {% endif %}
+  <button class="btn btn--sm"
+    hx-get="/media/{{ media.id }}/caption/edit"
+    hx-target="#caption-section"
+    hx-swap="outerHTML">Edit caption</button>
+</div>

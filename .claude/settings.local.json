@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(try { $r = Invoke-WebRequest -Uri \"http://127.0.0.1:8000/\" -UseBasicParsing -TimeoutSec 5; \"HTTP $\\($r.StatusCode\\)\"; $r.Content | Select-String \"sidebar|sidebar-toggle|sidebar-item\" | Select-Object -First 5 } catch { $_.Exception.Message })"
+    ]
+  }
+}

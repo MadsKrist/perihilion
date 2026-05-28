@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Editor — {{ media.filename }} — Perihilion{% endblock %}
+{% block content %}
+<div class="detail-page">
+  <div class="detail-header">
+    <a href="/media/{{ media.id }}" class="back">← Details</a>
+    <div class="detail-title-row">
+      <h1>{{ media.filename }}</h1>
+      <div class="meta-chips">
+        <span class="chip chip--video">video</span>
+        {% if media.width and media.height %}<span class="chip">{{ media.width }}×{{ media.height }}</span>{% endif %}
+        {% if media.duration_s %}<span class="chip">{{ "%.2f"|format(media.duration_s) }}s</span>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if error %}
+  <div class="alert alert--error">{{ error }}</div>
+  {% endif %}
+
+  <div class="editor-wrap">
+    <div class="editor-preview">
+      <video id="source-video" src="/media/{{ media.id }}/file"
+             preload="metadata" playsinline></video>
+    </div>
+
+    <div class="playback-bar">
+      <button id="play-btn" class="btn btn--icon" title="Play/Pause">
+        <svg id="icon-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="icon-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+      </button>
+      <span class="time-display">
+        <span id="current-time">0:00.00</span>
+        <span class="time-sep"> / </span>
+        <span id="total-time">{{ "%.2f"|format(media.duration_s or 0) }}s</span>
+      </span>
+      <div class="trim-range-display">
+        In: <span id="in-display">0:00</span> — Out: <span id="out-display">{{ "%.2f"|format(media.duration_s or 0) }}s</span>
+      </div>
+      <div class="spacer"></div>
+      <form hx-post="/media/{{ media.id }}/thumbnails/regenerate"
+            hx-target="body"
+            hx-swap="outerHTML"
+            hx-push-url="true"
+            hx-indicator="#regen-spinner">
+        <span id="regen-spinner" class="spinner htmx-indicator"></span>
+        <button type="submit" class="btn btn--sm">Regenerate thumbnails</button>
+      </form>
+      <form id="trim-form"
+            hx-post="/media/{{ media.id }}/trim"
+            hx-target="#trim-sink"
+            hx-swap="innerHTML"
+            hx-indicator="#trim-spinner">
+        <input type="hidden" name="start" id="trim-start" value="0">
+        <input type="hidden" name="end" id="trim-end" value="{{ media.duration_s or 0 }}">
+        <span id="trim-spinner" class="spinner htmx-indicator"></span>
+        <button type="submit" class="btn btn--primary">Export Trim</button>
+      </form>
+    </div>
+
+    <div class="timeline-outer" id="timeline-outer"
+         data-media-id="{{ media.id }}"
+         data-duration="{{ media.duration_s or 0 }}">
+      <div class="timeline-loading">Loading timeline…</div>
+    </div>
+  </div>
+
+  <div id="trim-sink" hidden></div>
+</div>
+{% endblock %}

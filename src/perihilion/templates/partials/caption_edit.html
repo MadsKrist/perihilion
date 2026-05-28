@@ -1,0 +1,14 @@
+<div id="caption-section">
+  <form hx-post="/media/{{ media.id }}/caption"
+        hx-target="#caption-section"
+        hx-swap="outerHTML">
+    <textarea name="caption" rows="2" class="caption-input" placeholder="Add a caption…">{{ media.caption or '' }}</textarea>
+    <div class="caption-actions">
+      <button type="submit" class="btn btn--primary btn--sm">Save</button>
+      <button type="button" class="btn btn--sm"
+        hx-get="/media/{{ media.id }}/caption"
+        hx-target="#caption-section"
+        hx-swap="outerHTML">Cancel</button>
+    </div>
+  </form>
+</div>

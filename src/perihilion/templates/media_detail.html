@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ media.filename }} — Perihilion{% endblock %}
+{% block content %}
+<div class="detail-page">
+  <div class="detail-header">
+    <a href="/" class="back">← Gallery</a>
+    <div class="detail-title-row">
+      <h1>{{ media.filename }}</h1>
+      <div class="meta-chips">
+        <span class="chip chip--{{ media.media_type }}">{{ media.media_type }}</span>
+        {% if media.width and media.height %}<span class="chip">{{ media.width }}×{{ media.height }}</span>{% endif %}
+        {% if media.duration_s %}<span class="chip">{{ "%.2f"|format(media.duration_s) }}s</span>{% endif %}
+        <span class="chip chip--hash" title="{{ media.sha256 }}">{{ media.sha256[:12] }}…</span>
+      </div>
+    </div>
+    {% include "partials/caption_display.html" %}
+    {% include "partials/tag_editor.html" %}
+    <div class="detail-header-actions">
+      {% if media.media_type == 'video' %}
+      <a href="/video-editor/{{ media.id }}" class="btn btn--primary btn--sm">Open Editor</a>
+      {% endif %}
+      <button class="btn btn--danger btn--sm"
+        hx-delete="/media/{{ media.id }}"
+        hx-confirm="Delete this original and all derived files?"
+        hx-push-url="/"
+        hx-target="body"
+        hx-swap="outerHTML">Delete original</button>
+    </div>
+  </div>
+
+  <div class="detail-body">
+    <section class="original-preview">
+      <h2>Original</h2>
+      {% if media.media_type == 'video' %}
+      <video src="/media/{{ media.id }}/file" controls class="preview-media"></video>
+      {% else %}
+      <img src="/media/{{ media.id }}/file" alt="{{ media.filename }}" class="preview-media">
+      {% endif %}
+    </section>
+  </div>
+
+  {% include "partials/derived_list.html" %}
+</div>
+{% endblock %}

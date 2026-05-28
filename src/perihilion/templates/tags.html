@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Tags — Perihilion{% endblock %}
+{% block content %}
+<div class="tags-page">
+  <div class="page-header">
+    <h1>Tags</h1>
+    <span class="count">{{ tags|length }} tag{{ 's' if tags|length != 1 }}</span>
+  </div>
+
+  <form class="tag-create-form"
+        hx-post="/tags"
+        hx-target="#tag-list"
+        hx-swap="outerHTML"
+        hx-on::after-request="if(event.detail.successful) this.reset()">
+    <input type="text" name="name" placeholder="Tag name…" required autocomplete="off">
+    <input type="color" name="color" value="#6c63ff" title="Tag color">
+    <button type="submit" class="btn btn--primary btn--sm">Create</button>
+  </form>
+
+  {% include "partials/tag_list.html" %}
+</div>
+{% endblock %}

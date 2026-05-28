@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Exports — Perihilion{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Exports</h1>
+  <span class="count">{{ total }} clip{{ 's' if total != 1 }}</span>
+</div>
+
+{% if not groups %}
+<div class="empty">
+  <p>No exported clips yet. Open a video in the <a href="/?type=video">gallery</a> and use the editor to create some.</p>
+</div>
+{% else %}
+
+{% for group in groups %}
+<div class="export-group">
+  <div class="export-group-header">
+    <a href="/media/{{ group.parent_id }}" class="export-parent-name">{{ group.parent_filename }}</a>
+    <span class="count">{{ group.clips|length }} clip{{ 's' if group.clips|length != 1 }}</span>
+  </div>
+
+  <div class="derived-grid">
+    {% for item in group.clips %}
+    <div class="derived-card">
+      <div class="derived-thumb">
+        <video src="/derived/{{ item.id }}/file" muted preload="metadata"></video>
+      </div>
+      <div class="derived-meta">
+        <span class="op-badge">{{ item.operation }}</span>
+        {% if item.params %}
+        <span class="params">
+          {% set p = item.params | fromjson %}
+          {% for k, v in p.items() %}{{ k }}={{ v }}{% if not loop.last %}, {% endif %}{% endfor %}
+        </span>
+        {% endif %}
+        <div class="export-card-row">
+          {% if item.filesize %}<span class="date">{{ item.filesize }}</span>{% endif %}
+          <span class="date">{{ item.created_at[:16] }}</span>
+        </div>
+      </div>
+      <div class="derived-actions">
+        <a href="/derived/{{ item.id }}/file"
+           download="{{ item.download_name }}"
+           class="btn btn--primary btn--sm">Download</a>
+        <button class="btn btn--danger btn--sm"
+                hx-delete="/derived/{{ item.id }}"
+                hx-target="closest .derived-card"
+                hx-swap="delete"
+                hx-confirm="Delete this export?">Delete</button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endfor %}
+
+{% endif %}
+{% endblock %}

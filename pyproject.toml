@@ -1,0 +1,25 @@
+[project]
+name = "perihilion"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.136.1",
+    "jinja2>=3.1.6",
+    "pillow>=12.2.0",
+    "python-multipart>=0.0.29",
+    "uvicorn[standard]>=0.47.0",
+]
+
+[project.scripts]
+perihilion = "perihilion:main"
+
+[build-system]
+requires = ["uv_build>=0.11.3,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.409",
+]
